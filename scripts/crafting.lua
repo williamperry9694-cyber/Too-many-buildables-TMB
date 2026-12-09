@@ -56,7 +56,7 @@ local function craft(player, name, want, quality)
   if quality and quality ~= "normal" then return say(player, {"tmb.craft-normal-only"}) end
   local chosen, err = find_recipe(player, name)
   if not chosen then return say(player, err) end
-  local can = player.get_craftable_count(chosen)
+  local can = U.craftable(player, chosen)
   if can < 1 then
     short_of(player, name)
     return say(player, {"tmb.craft-no-ingredients"})
@@ -87,7 +87,7 @@ local function craft_items(player, name, items, recipe)
   if not chosen then return say(player, err) end
   local each = per_craft(chosen, name)
   local want = math.ceil(items / each)
-  local can = player.get_craftable_count(chosen)
+  local can = U.craftable(player, chosen)
   if can < 1 then
     short_of(player, name)
     return say(player, {"tmb.craft-no-ingredients"})

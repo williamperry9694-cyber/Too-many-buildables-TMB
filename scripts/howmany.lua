@@ -2,9 +2,9 @@
 local U = require("scripts.util")
 local main_inventory, say = U.main_inventory, U.say
 local C = require("scripts.crafting")
-local craft_items, find_recipe = C.craft_items, C.find_recipe
+local craft_items, find_recipe, per_craft = C.craft_items, C.find_recipe, C.per_craft
 ---------------------------------------------------------------------------
--- "How many?" popup (Alt + click)
+-- "How many?" popup (Ctrl + click)
 ---------------------------------------------------------------------------
 local MAX_STACKS = 10
 
@@ -126,7 +126,7 @@ end
 -- `amount` (optional) pre-fills the total; otherwise it starts at one stack.
 local function howmany_open(player, name, recipe, location, amount)
   howmany_close(player)
-  local _, err = find_recipe(player, name, recipe)
+  local chosen, err = find_recipe(player, name, recipe)
   if err then return say(player, err) end
   local proto = prototypes.item[name]
   local stack = math.max(1, proto.stack_size)
@@ -154,8 +154,9 @@ local function howmany_open(player, name, recipe, location, amount)
   left.style.horizontal_align = "center"
   left.style.vertical_spacing = 0
   left.style.width = 56
-  left.add{type = "sprite-button", style = "slot_button", sprite = "item/" .. name,
-    elem_tooltip = {type = "item", name = name}, ignored_by_interaction = true}
+  -- what you're crafting: the recipe (the game's tooltip shows its ingredients and product)
+  left.add{type = "sprite-button", style = "slot_button", sprite = "recipe/" .. chosen,
+    elem_tooltip = {type = "recipe", name = chosen}}
   local inv = main_inventory(player)
   local have = inv and inv.get_item_count({name = name, quality = "normal"}) or 0
   left.add{type = "label", caption = {"tmb.on-hand"}}
@@ -191,12 +192,16 @@ local function howmany_open(player, name, recipe, location, amount)
   tf.style.width = 56
   local craft_btn = r3.add{type = "button", name = "tmb_howmany_craft", style = "green_button", caption = {"tmb.craft"}}
   craft_btn.style.width = 64
+  -- Max: as many as you can craft right now
+  local mx = r3.add{type = "button", name = "tmb_howmany_max", caption = {"tmb.craft-max"},
+    tooltip = {"tmb.craft-max-tip", short_count(U.craftable(player, chosen) * per_craft(chosen, name))}}
+  mx.style.width = 52
 
   -- open at the cursor, kept on screen. Not set as the "opened" window, so the
   -- inventory or crafting menu stays open next to it.
   -- Like a tooltip: below and right of the cursor, flipped above / left when it would run off the screen.
   local res, scale = player.display_resolution, player.display_scale
-  local w, h, gap = 250 * scale, 170 * scale, 12 * scale
+  local w, h, gap = 300 * scale, 170 * scale, 12 * scale
   local cx = location and location.x or res.width / 2
   local cy = location and location.y or res.height / 2
   local x = cx + gap
@@ -206,8 +211,21 @@ local function howmany_open(player, name, recipe, location, amount)
   x = math.max(0, math.min(x, res.width - w))
   y = math.max(0, math.min(y, res.height - h))
   frame.location = {math.floor(x), math.floor(y)}
+  frame.bring_to_front()   -- above the buildables bar, which it overlaps when it opens upwards
   tf.focus()
   tf.select_all()
+end
+
+local function howmany_max_craft(player)
+  local frame = player.gui.screen.tmb_howmany
+  if not frame then return end
+  local name, recipe = frame.tags.item, frame.tags.recipe
+  howmany_close(player)
+  local chosen = find_recipe(player, name, recipe ~= "" and recipe or nil)
+  if not chosen then return end
+  local can = U.craftable(player, chosen)
+  if can < 1 then return say(player, {"tmb.craft-no-ingredients"}) end
+  craft_items(player, name, can * per_craft(chosen, name), chosen)
 end
 
 local function howmany_confirm(player)
@@ -232,4 +250,5 @@ return {
   howmany_sync_from_total = howmany_sync_from_total,
   howmany_open = howmany_open,
   howmany_confirm = howmany_confirm,
+  howmany_max_craft = howmany_max_craft,
 }

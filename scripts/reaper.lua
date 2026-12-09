@@ -480,14 +480,15 @@ local function selected(event, grow)
   if not player then return end
   init_storage()
   local cancelled = R().cancel_tick[player.index]
-  if cancelled and event.tick - cancelled <= CANCEL_GRACE then return end  -- the alt-click that cleared
+  if cancelled and event.tick - cancelled <= CANCEL_GRACE then return end  -- the ctrl-click that cleared
   reap(player, event.surface, event.area, grow)
 end
 events.on_event(defines.events.on_player_selected_area, function(event) selected(event, false) end)
 events.on_event(defines.events.on_player_alt_selected_area, function(event) selected(event, true) end)
 
--- Alt-click with Reaper in hand clears the bar.
+-- Ctrl-click with Reaper in hand clears the bar.
 events.on_event("tmb-reaper-clear", function(event)
+  if event.in_gui then return end   -- Ctrl + click on a panel is "How many?", not clear
   local player = game.get_player(event.player_index)
   local cursor = player and player.cursor_stack
   if not (cursor and cursor.valid_for_read and cursor.name == TOOL) then return end

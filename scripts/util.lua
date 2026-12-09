@@ -221,6 +221,49 @@ local function main_inventory(player)
   return nil
 end
 
+local function is_remote(player)
+  return player.controller_type == defines.controllers.remote
+end
+
+-- Remote View: the logistic network your character is standing in (nil when it's in none).
+local function standing_network(player)
+  local surface, pos = player.physical_surface, player.physical_position
+  if not (surface and pos) then return nil end
+  return surface.find_logistic_network_by_position(pos, player.force)
+end
+
+-- What the slot counts come from: your inventory, or in Remote View the logistic network
+-- you're standing in (nothing outside one, like vanilla). Second value: true in Remote View.
+-- What Remote View is looking at:
+--   a space platform        → what's stored in its hub (cargo bays add to it)
+--   your character's planet → the network you're standing in
+--   another planet          → the network under the middle of the view
+local function remote_contents(player)
+  local surface = player.surface
+  if not (surface and surface.valid) then return {} end
+  local platform = surface.platform
+  if platform then
+    local hub = platform.hub
+    local inv = hub and hub.valid and hub.get_inventory(defines.inventory.hub_main)
+    return inv and inv.get_contents() or {}
+  end
+  local net
+  if surface.index == player.physical_surface_index then
+    net = standing_network(player)
+  else
+    net = surface.find_logistic_network_by_position(player.position, player.force)
+  end
+  return (net and net.valid) and net.get_contents() or {}
+end
+
+local function count_contents(player)
+  if is_remote(player) then
+    return remote_contents(player), true
+  end
+  local inv = main_inventory(player)
+  return inv and inv.get_contents() or {}, false
+end
+
 ---------------------------------------------------------------------------
 -- GUI
 ---------------------------------------------------------------------------
@@ -262,36 +305,197 @@ local function group_sprite(group_name)
   return "utility/grid_view"
 end
 
+-- A slot tooltip's quality line: "On you: [q]48 [q]0 …" (every quality, the panel's one bold);
+-- "In network:" when the counts are a network's. byq = {name = {quality = count}}.
+local function quality_tip(byq, name, q, net_items)
+  if not quality_enabled() then return nil end
+  local t, bits = byq[name] or {}, {}
+  for _, p in ipairs(quality_list()) do
+    local bit = "[quality=" .. p.name .. "]" .. (t[p.name] or 0)
+    if p.name == q then bit = "[font=default-bold]" .. bit .. "[/font]" end
+    bits[#bits + 1] = bit
+  end
+  return {"", {net_items and "tmb.qcount-net" or "tmb.qcount-you"}, " ", table.concat(bits, "   ")}
+end
+
+-- Put the quality line on a slot, and keep it in its tags so the Maintain badge (which writes its own
+-- line into the tooltip) can put it back under its own.
+local function set_qtip(el, tip)
+  local t = el.tags or {}
+  if t.tmb_qtip == nil and tip == nil then return end
+  el.tooltip = tip or ""
+  t.tmb_qtip = tip
+  el.tags = t
+end
+
 -- A slot: normal with a count, or greyed (icon with a dark layer) when you have none.
-local function add_item_slot(parent, name, count, tags, quality)
+local function add_item_slot(parent, name, count, tags, quality, size)
+  -- Custom bar slots also take middle-click (remove from the bar)
+  local buttons = tags.tmb_custom and {"left", "right", "middle"} or {"left", "right"}
   local tip = quality and {type = "item-with-quality", name = name, quality = quality} or {type = "item", name = name}
   if count then
-    return parent.add{type = "sprite-button", style = "slot_button", sprite = "item/" .. name, number = count,
+    local b = parent.add{type = "sprite-button", style = "slot_button", sprite = "item/" .. name, number = count,
       quality = quality and badge(quality) or nil,
-      elem_tooltip = tip, tags = tags, mouse_button_filter = {"left", "right"}}
+      elem_tooltip = tip, tags = tags, mouse_button_filter = buttons}
+    if size and size ~= SLOT then b.style.size = size end
+    return b
   end
   tags.tmb_zero = true
   local b = parent.add{type = "sprite-button", style = "slot_button",
-    elem_tooltip = tip, tags = tags, mouse_button_filter = {"left", "right"}}
+    elem_tooltip = tip, tags = tags, mouse_button_filter = buttons}
+  if size and size ~= SLOT then b.style.size = size end
+  local isz = math.min(32, (size or SLOT) - 4)
   local icon = b.add{type = "sprite", sprite = "item/" .. name, resize_to_sprite = false, ignored_by_interaction = true}
-  icon.style.size = 32
+  icon.style.size = isz
   icon.style.stretch_image_to_widget_size = true
   local dim = b.add{type = "sprite", sprite = "tmb-dim", resize_to_sprite = false, ignored_by_interaction = true}
-  dim.style.size = 32
-  dim.style.left_margin = -32
+  dim.style.size = isz
+  dim.style.left_margin = -isz
   dim.style.stretch_image_to_widget_size = true
   if quality and badge(quality) then
     local qb = b.add{type = "sprite", sprite = "quality/" .. quality, resize_to_sprite = false,
       ignored_by_interaction = true}
     qb.style.size = 14
-    qb.style.left_margin = -32
-    qb.style.top_margin = 18
+    qb.style.left_margin = -isz
+    qb.style.top_margin = isz - 14
     qb.style.stretch_image_to_widget_size = true
   end
   return b
 end
 
+-- Bar layout settings: while the Beta Panel Layout is on, the bar uses its own copy
+-- ("tmb-beta-...") of these, set from UI Tweaks.
+local BETA_KEYS = {["tmb-rows"] = true, ["tmb-width"] = true, ["tmb-tab-position"] = true, ["tmb-slot-layout"] = true,
+  ["tmb-sort"] = true, ["tmb-offset-x"] = true, ["tmb-offset-y"] = true, ["tmb-size-w"] = true,
+  ["tmb-size-h"] = true, ["tmb-shortcut-gap"] = true, ["tmb-slot-size"] = true}
+-- the new panel layout (internally still "beta" / "stretch"); the Legacy toggle brings the old one back
+local function beta_on(player) return player.mod_settings["tmb-legacy"].value ~= true end
+local function beta_key(key) return "tmb-beta-" .. key:sub(5) end
+local RV = require("scripts.rvkeys")
+-- Remote View has its own copy of every UI Tweaks setting; the first time, it starts from yours
+local function rv_on(player) return player.controller_type == defines.controllers.remote end
+-- Copying settings: the game raises on_runtime_mod_setting_changed for every write, right away,
+-- even in the middle of building the bar. `quiet` tells that handler these are TMB's own copies.
+local Q = {quiet = 0}
+local function seed_rv(player)
+  local d = pdata(player)
+  if d.rv_seeded then return end
+  d.rv_seeded = true
+  Q.quiet = Q.quiet + 1
+  for _, k in ipairs(RV.list) do
+    -- (loadouts aren't copied: Remote View's four slots start empty, independent of yours)
+    if not k:find("^tmb%-loadouts%-") then
+      -- only what the player changed: untouched values keep Remote View's own defaults
+      local v = player.mod_settings[k].value
+      local p = prototypes.mod_setting and prototypes.mod_setting[k]
+      if not (p and p.default_value == v) then
+        pcall(function() player.mod_settings[RV.rv(k)] = {value = v} end)
+      end
+    end
+  end
+  Q.quiet = Q.quiet - 1
+end
+-- the setting name a value lives in right now (Beta copy, Remote View copy)
+local function ui_key(player, key)
+  if BETA_KEYS[key] and beta_on(player) then key = beta_key(key) end
+  if RV.set[key] and rv_on(player) then
+    seed_rv(player)
+    return RV.rv(key)
+  end
+  return key
+end
+local function ui(player, key)
+  return player.mod_settings[ui_key(player, key)].value
+end
+-- only the Remote View part (UI Tweaks windows already name the Beta copies themselves)
+local function rv_key(player, key)
+  if RV.set[key] and rv_on(player) then seed_rv(player); return RV.rv(key) end
+  return key
+end
+-- First time the Beta Panel Layout is used: start it from the normal bar's values.
+local function seed_beta(player)
+  local d = pdata(player)
+  if d.beta_seeded then return end
+  d.beta_seeded = true
+  Q.quiet = Q.quiet + 1
+  for key in pairs(BETA_KEYS) do
+    local v = player.mod_settings[key].value
+    if key == "tmb-width" and v == "auto" then v = "10" end   -- Beta has no Auto
+    -- only what the player changed: untouched settings keep the current layout's own defaults
+    local p = prototypes.mod_setting and prototypes.mod_setting[key]
+    if not (p and p.default_value == player.mod_settings[key].value) then
+      pcall(function() player.mod_settings[beta_key(key)] = {value = v} end)
+    end
+  end
+  Q.quiet = Q.quiet - 1
+end
+
+-- Keep a window on screen (like Production Plus's settings): the location is clamped so the
+-- title bar stays reachable, and the scroll area is capped to the room between the window's top
+-- and `bottom` (screen px; default the screen's bottom edge): it shrinks near the bottom, grows when
+-- there's room. `chrome` = the window's height outside the scroll area (GUI px).
+local function fit_window(player, frame, pane, loc, chrome, bottom)
+  local res, scale = player.display_resolution, player.display_scale
+  local x = loc.x or loc[1] or 0
+  local y = loc.y or loc[2] or 0
+  x = math.max(0, math.min(x, res.width - math.floor(120 * scale)))
+  y = math.max(0, math.min(y, res.height - math.floor(160 * scale)))
+  frame.location = {x, y}
+  local room = math.floor(((bottom or res.height) - y) / scale) - chrome
+  pane.style.maximal_height = math.max(80, room)
+  return {x = x, y = y}
+end
+
+-- While a window is being dragged: only re-cap its scroll area to the room below (no rebuild, no
+-- moving it, or the drag would be lost).
+local function refit_height(player, pane, y, chrome)
+  if not (pane and pane.valid) then return end
+  local room = math.floor((player.display_resolution.height - y) / player.display_scale) - chrome
+  pane.style.maximal_height = math.max(80, room)
+end
+
+-- The hand-crafting queue, safely: reading it with no character to craft with (Remote View on
+-- load, god mode, editor, dead) raises "No manual crafter."
+local function craft_queue(player)
+  local ok, q = pcall(function() return player.crafting_queue end)
+  return ok and q or nil
+end
+local function craft_progress(player)
+  local ok, v = pcall(function() return player.crafting_queue_progress end)
+  return ok and v or 0
+end
+
+local function craftable(player, recipe)
+  local ok, n = pcall(player.get_craftable_count, recipe)
+  return ok and n or 0
+end
+
+-- many setting writes at once (an import): TMB's own setting-changed handler stays out of it
+local function quietly(fn)
+  Q.quiet = Q.quiet + 1
+  local ok, err = pcall(fn)
+  Q.quiet = Q.quiet - 1
+  if not ok then error(err, 0) end
+end
+
 return {
+  quietly = quietly,
+  craftable = craftable,
+  craft_queue = craft_queue,
+  craft_progress = craft_progress,
+  seeding = function() return Q.quiet > 0 end,
+  standing_network = standing_network,
+  fit_window = fit_window,
+  refit_height = refit_height,
+  BETA_KEYS = BETA_KEYS,
+  beta_on = beta_on,
+  beta_key = beta_key,
+  ui = ui,
+  seed_beta = seed_beta,
+  seed_rv = seed_rv,
+  ui_key = ui_key,
+  rv_key = rv_key,
+  rv_on = rv_on,
   SLOT = SLOT,
   GROUP = GROUP,
   GROUP_GAP = GROUP_GAP,
@@ -317,6 +521,7 @@ return {
   is_buildable = is_buildable,
   recipes_for = recipes_for,
   recipe_index = recipe_index,
+  reset_recipe_index = function() recipes_for = nil end,   -- (tests)
   all_buildables = all_buildables,
   all_buildable_names = all_buildable_names,
   CONTAINER_TYPES = CONTAINER_TYPES,
@@ -331,9 +536,13 @@ return {
   remote_border = remote_border,
   mark_dirty = mark_dirty,
   main_inventory = main_inventory,
+  is_remote = is_remote,
+  count_contents = count_contents,
   find_side = find_side,
   destroy_side = destroy_side,
   say = say,
   group_sprite = group_sprite,
   add_item_slot = add_item_slot,
+  quality_tip = quality_tip,
+  set_qtip = set_qtip,
 }

@@ -1,4 +1,132 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.14.0
+Date: 2026-12-08
+  Features:
+    - Pin info: Ctrl + Shift + left click on a building pins its info in a window docked under the minimap, laid out like the game's info panel: picture, name, the mods behind it, status, crafting speed, recipe rate, quality, productivity, products finished, modules, contents, last user, health, consumption and fuel. ◆ shows what each quality level makes of a row. Up to 3 pins as tabs (a 4th takes tab 1, then 2, then 3; middle-click a tab to unpin it); go to it, open its window; ✕ closes every pin. Updates live. Opening or closing the map clears the pins. Its own UI Tweaks page (gap, offsets, width, picture and max height); dragged, it stays there until it closes (or for good, with Remember dragged position).
+    - Keybinds (cog): every TMB key in one place, grouped (TMB panel, Crafting, Materials, Pin info, mouse on TMB slots); Casper, Ritual and Reaper keys in their own Tool keybinds fold.
+    - Alerts: the game draws its alerts behind mod panels, so TMB shows them in its own strip above the TMB panel, behind other windows. Click an icon: a list of those alerts pops up like vanilla (click a row to go there; a click anywhere else, the icon again, ✕ or Esc closes it). Right-click: go to the newest. Position, gap, offsets and icon size in UI Tweaks → Alerts. The game's alerts come back in Legacy and while TMB is hidden.
+    - Materials settings: its Remote View options moved to UI Tweaks → Materials, its keybind to the TMB cog's Keybinds.
+    - Console: the game's console key hides every TMB panel for a while (for 10 s); sending a message, the console key again, the peek key or the TMB key bring it back.
+    - Peek key (unassigned): hide / show every TMB panel.
+    - UI Tweaks is now one window, opened from the TMB cog: pages on the left (TMB panel, Category & Tool bar, Alerts · Equipment panel, Crafting queue · Materials), and Normal | Remote View tabs on top that pick which set you edit without opening the map. Reset this page, Reset all, Share.
+    - Loadouts: slots 1–4 each save and load every page together, at the bottom of the UI Tweaks window. Normal and Remote View have their own four. Old per-window loadouts are merged in.
+    - Share → Export: everything about TMB's UI in one string (UI Tweaks for both sets, every TMB setting, cog choices, window positions, all loadouts, screen info); tick Include mod list to add the mods running in the save. Import settings restores an Export string completely.
+    - Crafting queue cog: Crafting queue settings with the crafting animation, picked from pictures: Clock (a radial wipe, like vanilla), Fill (bottom to top) or Bar.
+    - Materials panel redesigned: a rail on its left edge, flush with the border (All and every crafting-menu group; groups with nothing shown yet are dimmed; click to show one group, again for All; the mouse wheel scrolls it), compact rows in All (each group starts with its icon, click it to fold), one title-bar row with the quality as a drop-down. Minimum width 4 slots; the width (slots) setting now works above the equipment panel too (it may run past it, over the crafting queue).
+    - ★ Custom on the Category & Tool bar (replaces All, which is gone): your own panel — click an empty slot to pick any building, belt, pipe… (the game's picker, placeable things only) for that exact slot, middle-click empties one. Pressed, the bar flips to ‹ ★ 1 2 3 4: loadouts (click: load, Shift + click: save). Shared by Normal and Remote View. A divider now marks where the categories end.
+    - Materials: a Network button (left of the quality) shows what's in the network you're standing in. The Track menu marks network items green — lit: tracked, faded: not tracked — and blue is gone. "Show logistics items" is now Auto Track (cog / UI Tweaks): it adds what's in the network to the panel; right-click an item in the Track menu to leave it out. The TMB panel's bot button is called Network.
+    - New slot layout, Folding (Layout window): one fold per kind of building, whatever mod subgroup it sits in — Belts (one column per tier: belt, underground, splitter lined up), Loaders, Balancers, Chests (plain chests on the first row, then one row per logistic chest size, the logistic types side by side), Pipes, Rails, Signals, and one per other building type. Each block is up to 6 wide with a label (icon and name, cut to fit) and a ‹ handle to fold it. Blocks pack left to right and wrap to a new band; with more than one band, ▲ / ▼ at each band's right end jump exactly one band (the wheel scrolls as usual). Folds are kept per tab (Remote View apart).
+    - What's New: a button at the top of Buildables settings (lit until opened on a new version) opens a window listing what this version and the two before it added, one line each, with the details in each line's tooltip.
+    - Materials cog: Width (4–7 slots), Height (3–10 rows) and Grow up to / Make as tall (always the full height), the same settings as UI Tweaks → Materials. Width now goes up to 7 and height up to 10.
+    - Custom, Ghost Project, Items Missing to Maintain and Waste moved to a panel right on top of Materials (up to 3 rows, then it scrolls), with a strip to fold it into the Materials panel; folded, the strip turns red when something is missing and blinks with Ghost Project.
+    - The Track menu has no tabs any more: it opens on the group picked on the Materials rail (All: every group, stacked).
+    - Materials cog: quick toggles (Waste group, Auto Track, Remember open groups per planet; also in UI Tweaks). Waste group: pollution and spoilage items get their own group.
+    - Materials slots work like the TMB panel's: the quality counts tooltip, Alt + wheel for the panel's quality, right-click for a ghost (placeable items).
+    - Alt + click (the game's Open Factoriopedia, follows your binding) on a TMB, Materials, crafting queue or equipment slot opens its Factoriopedia page.
+    - Maintain badges keep the slot's quality line in the tooltip.
+    - New tool, Unclog (Category & Tool bar, Tool keybinds): drag over buildings and construction bots empty their trash slots (shown or hidden, like a lab's spoiled packs), fuel slots holding what can't burn there (spoiled nutrients) and burnt-result slots, into storage; Shift + drag empties the output slots too. Works on crafting buildings, labs, boilers, reactors / heating towers and burner drills. A summary of what's pulled shows at the cursor; each building shows what bots are coming for, with an orange outline (only for you), until it's emptied. Right-drag cancels. Buildings stalled on a fluid output are counted, not emptied.
+    - Slot tooltips list how many you have of every quality (0 too, the panel's quality in bold); with logistics shown, the network's counts.
+    - Alt + mouse wheel (the game's Increase / Decrease quality, follows your binding): over the TMB panel it steps the panel's quality, stopping at the ends; elsewhere the panel follows the quality of the item in your hand.
+    - Crafting queue settings: Slot opacity and Button opacity, each a slider (5% steps) with − / + (1%, Ctrl 10%). Only the backgrounds fade; icons, counts and the animation stay solid. Normal and Remote View keep their own.
+    - Buildables settings is tidier: a Tools fold shows / hides each tool on the Category & Tool bar; Same ◂ ▸ length and the Remote View options to UI Tweaks → TMB panel. It opens with every section folded the first time after loading a save or joining a game, then remembers. Its cog button on the bar lights up while it's open.
+    - Esc closes TMB's settings panels (Buildables settings, UI Tweaks, Materials settings, slot layout), newest first.
+    - Keybinds: TMB toggle defaults to Shift + E. Casper's and Ritual's "get tool" keys are unassigned by default.
+  Changes:
+    - New defaults for every UI setting (Normal and Remote View), from the author's own tuned layout: Slot layout Compact, tabs on top, 4 rows, Materials 32 px slots and Make as tall at 4 rows, crafting animation Fill, and more. Settings you've changed keep your values.
+    - Remote View starts from your normal values only where you changed them; the rest keep Remote View's own defaults.
+  Bugfixes:
+    - Crash "No manual crafter" when the crafting queue was read without a character (Remote View on load, editor, dead).
+    - Maintain counted the stack in your hand as missing and crafted a full batch.
+    - Slot Layout buttons did nothing in Remote View.
+    - Buildables settings dropped out of your hand while being dragged (it was rebuilt on every bar update).
+---------------------------------------------------------------------------------------------------
+Version: 0.13.1
+Date: 2026-12-04
+  Features:
+    - UI Tweaks — Equipment panel: rows (follow bar, 1 or 2), anchor (bottom-left like vanilla, or next to the TMB bar with the crafting queue on its left), gap, horizontal and vertical offsets, slot size, charge bar height, and where the Materials button sits (above or left of the armour, or hidden). Its own Remote View set, loadouts and sharing, like the other UI Tweaks windows.
+    - Buildables cog: a UI Tweaks section that opens every UI Tweaks window (TMB bar, Equipment panel, Materials, Crafting queue). Click again to close one.
+---------------------------------------------------------------------------------------------------
+Version: 0.13.0
+Date: 2026-12-04
+  Features:
+    - The new panel layout (formerly the Beta Panel Layout) is now the default for everyone, including players who were on the old one. The old quickbar-style panel is still there as the Legacy layout: one click in the buildables cog, or Settings → Mod settings → Per player → Legacy layout. Your settings for both are kept.
+    - TMB's equipment panel and crafting queue now stay up when the panel is collapsed (only the game's quickbar comes back). To get the game's equipment and crafting queue back, e.g. before uninstalling TMB, turn on Legacy.
+    - Maintain: Ctrl + Shift + click on a TMB or Materials slot opens the Maintain box. Set how many to keep on hand and TMB hand-crafts it back up whenever you drop below, counting what's already queued (it keeps working from Remote View). The box shows the recipe it crafts (hover for ingredients and product), and has Request (personal logistic request), Trash and Drop buttons for the amount.
+    - Maintain: maintained items show have / target on their slots (red below, green at target).
+    - Maintain: when an item can't be crafted (missing ingredients, machine-only, not researched) TMB requests it from your logistic network instead and lists it in a new Materials section, Items Missing to Maintain, with what's missing down to raw materials. Both clear once you're topped up.
+    - Crafting queue: a Pause Maintain button (lit while paused). Maintain also pauses while Cancel all runs and when you have no character, and Cancel all leaves crafts of maintained items alone.
+    - Ghost Project: the tooltip works out what's still missing down the chain to raw materials, using what you have.
+    - Crafting queue: a Collapse button (only the current craft, with +N waiting) and a cog that opens UI Tweaks — Crafting queue: gap to the equipment panel and screen bottom, offsets, max rows, columns and slot size, with its own loadouts and Share. With Columns at 0 the queue still fits whatever space the TMB panel leaves. (Columns, rows and slot size moved out of Debug tools; its offsets moved out of UI Tweaks : Beta.)
+    - Remote View has its own UI Tweaks: every UI Tweaks window (TMB bar, Beta, Materials, crafting queue) edits a separate set while you're in Remote View (titled "(RV)"), with its own loadouts. It starts as a copy of yours. Share and Import carry both sets.
+    - Keybinds: the TMB and Materials cog windows list their controls and what each is bound to right now (change them in Settings → Controls).
+    - "How many?" box: shows the recipe it crafts (hover for ingredients and product) and has a Max button (craft as many as you can).
+  Changes:
+    - UI Tweaks: the main window is "UI Tweaks — TMB bar"; the old one is "UI Tweaks — TMB bar : Legacy" (its Stretch row is gone: the Legacy switch replaces it).
+    - Ctrl + Shift + click no longer crafts as many as possible (that's the Max button in "How many?" now).
+---------------------------------------------------------------------------------------------------
+Version: 0.12.5
+Date: 2026-12-04
+  Changes:
+    - Beta Panel Layout: the Materials show / hide button is in TMB's equipment frame, above the armour (left of it with 1 quickbar row), in every Materials position. "Above equipment panel" sits attached on top of that frame, squeezed to its width.
+    - Beta Panel Layout: the armour slot shows a charge bar for the energy in its batteries (stored / capacity in the tooltip).
+    - Materials panel: the "Below GUI Unifier" position is removed. Players who had it are moved to the default (Above equipment panel).
+    - Beta Panel Layout: when the tab bar runs out of room (short shortcut bar), it squeezes from both sides: a tab is tucked off the right end of the tabs and a tool off the left end of the tools, in turn. Each side scrolls (mouse wheel) to reach what's tucked, with no scrollbar shown. The panel controls are never tucked.
+    - Beta Panel Layout: UI Tweaks : Beta → Size → Tab bar tiles: 28 px (default), 40 px when expanded (while the bar covers the shortcut bar), or 40 px always (the size of a shortcut bar button; each ◂ ▸ step then tucks one tile). Spare room goes to the tab area instead of leaving a gap.
+    - Beta Panel Layout, crafting queue: sits like the game's, beside the equipment frame and above the screen bottom with a thin gap, with its own offsets (UI Tweaks : Beta → Crafting queue — move). Two buttons at the back of the queue: Cancel last (click 1, right-click 5, Shift + click the whole craft) and Cancel all (click twice; cancels from the back while your inventory has room; when it is full the button turns red and waits, carries on once there is room, and a click stops it at any time; yellow while cancelling; right-click the second click to pause crafting while it cancels). Queue slots take Shift + click to cancel a whole craft, like the game's.
+    - Beta Panel Layout: with the shortcut bar length at 0, the bar is expanded automatically (the ▶ arrow is locked until the length is 1 or more).
+---------------------------------------------------------------------------------------------------
+Version: 0.12.0
+Date: 2026-12-03
+  Features:
+    - UI Tweaks: the Buildables and Materials cog windows each have a "UI Tweaks…" button that opens its own window, with every layout, position and size setting for that panel. They mirror the Mod settings (change either, both follow).
+    - New settings: Stretch to the left screen edge, Width and Height fine-tune, Gap to shortcut bar, Slot size (40/36/32) for the bar; width fine-tune, max height (rows) and slot size for the Materials panel and Track menu. Offsets and sizes use −/+ buttons (10 px, Ctrl + click 1 px).
+    - Beta Panel Layout (toggle button at the top of Buildables settings, also in UI Tweaks; off by default): the bar reaches the left edge of the screen with its right edge kept against the game's shortcut bar. The game's quickbar (toolbelt), equipment panel and crafting queue are hidden while it's open (back when collapsed; with the toolbelt hidden the game puts the shortcut bar where a 10-wide quickbar ends, and the bar anchors there) and TMB shows its own, in three attached pieces: the equipment in its own frame in the lower-left corner, sized to its slots like the game's, a transparent gap (clicks go to the game) with the crafting queue along its bottom, and the bar. Armour, guns and ammo (click / right-click like the game's slots, selected gun highlighted, right-click armour with an empty hand to open its equipment grid) and the crafting queue (click cancels 1, right-click 5, progress on the current craft). Health, shield and mining bars sit on top. Materials "Above equipment panel" rests on the bar instead. Turn it off before removing TMB so the game's panels come back.
+    - The Beta Panel Layout has its own layout settings: while it's on, the bar's UI Tweaks window is titled "UI Tweaks — TMB bar : Beta" and changes only the Beta layout (rows, width, tabs, slot layout, sort, offsets, size, gap, slot size), with its own 4 loadouts. The first time it's turned on it starts from your normal bar's values. Turning it off brings your normal bar back unchanged.
+    - Beta Panel Layout, at the bar's right end: [Layout] [logistics] [−] [+] [cog]. The logistic robot button switches the counts between your inventory and the logistic network you're standing in. − / + set the bar's length (slot columns on the left, squeezing the crafting queue's gap from the right; click 1, Ctrl + click 5; the gap always keeps room for 4 slots). Layout opens a panel to pick the slot layout (Rows, Compact, Columns, Dense, with pictures); Beta always uses the crafting menu's order. The crafting queue grows upward to the bar's height, then scrolls (no scrollbar shown).
+    - Beta Panel Layout: one layout, tabs always on top. The tabs and the bar's buttons are one tab bar on top of the panel, from its left edge to the end of the game's shortcut bar: tabs on the left (they scroll when they run out of room), buttons on the right. It has its own offsets in UI Tweaks : Beta (Tab bar — move).
+    - Beta Panel Layout: an arrow beside the scrollbar extends the bar exactly over the game's shortcut bar with more slots, and back, ending where the tab bar ends. ◂ ▸ after the cog set the shortcut bar's length, one column per click (0–12, default 12; mods can't read it).
+    - Beta Panel Layout: Casper, Exorcist, Ritual, Auto-track and Reaper buttons on the bar, left of the slot layout button (Auto-track lights up while on). Show or hide each one in Buildables settings → Bar tools.
+    - Buildables settings: collapsible "Debug tools" section with a collapsible "Crafting queue" subgroup: fake crafts (any number, Clear; nothing is crafted or cancelled) to check how the Beta layout's queue fits, grows and scrolls, plus its columns, rows and slot size (Auto / Bar by default; they also apply to your real queue).
+    - Buildables settings and UI Tweaks windows always stay on screen: they're kept inside the screen and their contents shrink (and scroll) or grow to the room below them, also after being dragged.
+    - Debug tools → TMB panel: "Hide the TMB panel while open" and "Hide the toolbelt" (the game's quickbar), to see the game's toolbelt and shortcut bar underneath when checking alignment.
+    - Buildables settings stays open when the TMB panel is collapsed (close it with its ✕).
+    - Loadouts: 4 per window (load / save to, overwrite asks first), holding that window's UI Tweaks values. Kept with your player, so they follow you to every save.
+    - Share: Copy settings makes a string with your screen size, UI scale, quickbar width and TMB's layout settings, to send to the author (hover "Share" for why and how); Import settings applies one.
+    - Reset all (asks first).
+---------------------------------------------------------------------------------------------------
+Version: 0.11.10
+Date: 2026-12-03
+  Features:
+    - Remote View on a space platform: counts show what's stored in the ship's hub (cargo bays included).
+    - Remote View, Materials panel: lists everything the logistic network you're viewing holds (no buildings, unless they're in Custom). Items you don't track sit on dark blue slots, after your tracked ones in each group. In the Track menu, network items are blue too: click one to switch it off (and back on); this is remembered like the open groups.
+    - Remote View keeps its own open/closed groups, separate from your normal view, and remembers them between visits and saves. Groups it hasn't seen start collapsed; a collapsed group shows how many items it holds.
+    - Materials panel: new cog button opens Materials settings, with on/off toggles. To start: "Show logistics items" (on) and "Remember open groups per planet" (off: one layout and one list of switched-off items for every planet and platform).
+    - Remote View, buildables bar: buildables the viewed network holds sit on the same dark blue slots. New cog at the end of the category tabs opens Buildables settings: "Show logistics items", "Remember tab per planet", and the open tab's network buildables to switch off / on (blue = on; switched-off ones keep their count, on a plain slot).
+    - Remote View keeps its own open tab on the bar, separate from your normal view (one for everywhere, or one per planet with the toggle on).
+  Changes:
+    - Remote View on another planet: counts show the logistic network under the middle of your view, updating as you pan (empty where no network covers). Your character's planet still uses the network you're standing in.
+---------------------------------------------------------------------------------------------------
+Version: 0.11.9
+Date: 2026-11-24
+  Features:
+    - Category tabs on Top: the bar is taller than the vanilla quickbar and covered the game's health, shield and mining bars. While it's open, TMB now shows those bars (same look) just above it, only when the game would. Other tab positions are unchanged.
+  Changes:
+    - In game, the mod is listed as "✔ Too Many Buildables - (TMB)", which puts its settings near the top of the mod settings list. The mod portal title is unchanged.
+---------------------------------------------------------------------------------------------------
+Version: 0.11.8
+Date: 2026-11-24
+  Features:
+    - Tucked warning icons (startup setting, on by default): buildings' warning icons (no power, unplugged, no fuel, out of ammo...) move from the middle to the bottom-right corner, small, mirroring Bottleneck's light. Set once at load, no cost in game.
+    - Casper auto-track works with Mining Patch Planner: the ghosts a layout places after you use its tool are tracked, added to the auto job like a paste.
+  Changes:
+    - Materials panel: middle-click removes an item from the Custom bar (was right-click).
+    - Materials panel: tracked items always keep the Track menu's order. The "Materials sort order" setting is gone.
+    - Pipette (Q) on a TMB slot whose item (or its ghost) is already in your hand puts it away.
+    - Remote View: the Buildables and Materials panels count what the logistic network you're standing in holds, and show no counts when you're outside one, like vanilla. Crafting is off there; a click puts the ghost in hand.
+    - Casper, Ritual and Reaper: cancel the job / clear the bar with Ctrl + click (tool in hand) instead of Alt + click. Clicks on a panel don't count.
+  Bugfixes:
+    - Category tabs on Top: with 1 or 2 quickbar rows the quality buttons no longer push the bar wider than the vanilla quickbar. They now run the full height of the bar, beside the tab strip too.
+---------------------------------------------------------------------------------------------------
 Version: 0.11.7
 Date: 2026-11-18
   Changes:

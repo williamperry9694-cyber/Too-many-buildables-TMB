@@ -1,6 +1,6 @@
 {
   "name": "too-many-buildables",
-  "version": "0.11.7",
+  "version": "0.14.0",
   "title": "Too Many Buildables - (TMB)",
   "author": "Reiji_Kishigami",
   "factorio_version": "2.1",
@@ -8,5 +8,5 @@
     "base >= 2.1.22",
     "? casper-ghost-tracking"
   ],
-  "description": "A collapsible panel that drops down exactly over your quickbar and shows every buildable in your inventory, sorted into the crafting menu's categories. Made for big mod lists."
+  "description": "A collapsible panel that drops down exactly over your quickbar and shows every buildable in your inventory, sorted into the crafting menu's categories. Made for big mod lists. Before uninstalling, turn on the Legacy layout (mod settings) so the game's toolbelt, equipment, crafting queue and alerts come back."
 }

@@ -23,7 +23,7 @@ local ROW_LENGTH = 10         -- icons per row before the bar grows downward
 local MAX_ROWS = 2            -- more rows than this scroll
 local MAX_COLUMNS = 60
 local CLICK_SIZE = 0.6        -- a selection smaller than this (tiles) counts as a click
-local CANCEL_GRACE = 120      -- ticks after an alt-click cancel during which a click-selection is ignored
+local CANCEL_GRACE = 120      -- ticks after an ctrl-click cancel during which a click-selection is ignored
 
 local MAP_COLOR = {r = 0.2, g = 1, b = 0.2, a = 0.75}
 
@@ -114,7 +114,7 @@ local function init_storage()
     st.hover = st.hover or {}             -- [player_index] = {key, expires}
     st.pinned = st.pinned or {}           -- [player_index] = key of the pinned guide
   end
-  c.cancel_tick = c.cancel_tick or {}     -- [player_index] = tick of last alt-click cancel
+  c.cancel_tick = c.cancel_tick or {}     -- [player_index] = tick of last ctrl-click cancel
   c.picked = c.picked or {}               -- [player_index] = Exorcist picks
   c.gp = c.gp or {}                       -- [player_index] = {[item] = true}: Ghost Project items
   c.changes = c.changes or {}             -- [player_index] = recent Casper changes, for undo/redo
@@ -1176,7 +1176,7 @@ end
 -- Items already in the hand-crafting queue (top-level entries only), by item name.
 local function queued_items(player)
   local queued = {}
-  local queue = player.crafting_queue
+  local queue = U.craft_queue(player)
   if not queue then return queued end
   for _, q in pairs(queue) do
     if not q.prerequisite then
@@ -1392,7 +1392,7 @@ craft_one = function(player, key, K)
   if need <= 0 then return say({"tmb-casper.craft-have-enough"}) end
   local recipe, err = shared.find_recipe(player, entry.name)
   if not recipe then return say(err) end
-  local can = player.get_craftable_count(recipe)
+  local can = U.craftable(player, recipe)
   local each = shared.per_craft(recipe, entry.name)
   local want = math.ceil(need / each)
   local started = 0
@@ -1434,7 +1434,7 @@ craft_all = function(player, K)
       if need > 0 then
         short = short + 1
         local recipe = entry.quality == "normal" and shared.find_recipe(player, entry.name) or nil
-        local can = recipe and player.get_craftable_count(recipe) or 0
+        local can = recipe and U.craftable(player, recipe) or 0
         if recipe and can > 0 then
           local each = shared.per_craft(recipe, entry.name)
           local want = math.ceil(need / each)
@@ -2020,7 +2020,7 @@ if defines.events.on_player_cancel_selected_area then
   end)
 end
 
--- The release of an alt-click also arrives as a tiny selection; ignore it.
+-- The release of an ctrl-click also arrives as a tiny selection; ignore it.
 local function is_cancel_release(event)
   local area = event.area
   local w = area.right_bottom.x - area.left_top.x
@@ -2057,8 +2057,9 @@ events.on_event(defines.events.on_player_alt_selected_area, function(event)
   extend_job(player, event.surface, event.area, K)
 end)
 
--- Alt-click with Casper or Ritual in hand cancels that tracker's job.
+-- Ctrl-click with Casper or Ritual in hand cancels that tracker's job.
 events.on_event("tmb-casper-cancel-job", function(event)
+  if event.in_gui then return end   -- Ctrl + click on a panel is "How many?", not cancel
   local player = game.get_player(event.player_index)
   if not player then return end
   local K = holding(player, TOOL) and CASPER_K or holding(player, RITUAL) and RITUAL_K or nil
@@ -2117,7 +2118,9 @@ local function auto_toggle(player)
   local on = not auto_on(player)
   player.set_shortcut_toggled(AUTO, on)
   player.create_local_flying_text{text = {on and "tmb-casper.auto-on" or "tmb-casper.auto-off"}, create_at_cursor = true}
+  if shared.on_auto_track then shared.on_auto_track(player) end     -- TMB's bar button lights up too
 end
+shared.casper_auto_toggle = auto_toggle
 
 -- on_pre_build with a blueprint in hand marks this tick as a paste; what it builds this tick
 -- is collected and handed over on the next tick, in one go per player.
@@ -2184,6 +2187,45 @@ end)
 
 events.on_event(defines.events.on_tick, auto_flush)
 
+-- Mining Patch Planner: its layouts are built a few ghosts per tick by script, with you as the
+-- builder. With auto-track on, the ghosts it places after you use its tool go to Casper as one
+-- batch, once it has gone quiet for half a second.
+local MPP_TOOL = "mining-patch-planner"
+local MPP_WINDOW = 60 * 60     -- a layout that hasn't finished after a minute isn't ours any more
+local MPP_QUIET = 30
+
+events.on_event(defines.events.on_player_selected_area, function(event)
+  if event.item ~= MPP_TOOL then return end
+  local player = game.get_player(event.player_index)
+  if not (player and player.valid and auto_on(player)) then return end
+  storage.casper.mpp = storage.casper.mpp or {}
+  storage.casper.mpp[event.player_index] = {surface = event.surface.index, ends = event.tick + MPP_WINDOW,
+    last = event.tick, ghosts = {}}
+end)
+
+local function mpp_collect(entity, tick)
+  local list = storage.casper.mpp
+  if not list then return end
+  local user = entity.last_user
+  local m = user and list[user.index]
+  if not m or entity.surface.index ~= m.surface or tick > m.ends then return end
+  m.ghosts[#m.ghosts + 1] = entity
+  m.last = tick
+end
+
+events.on_nth_tick(MPP_QUIET, function(event)
+  local list = storage.casper and storage.casper.mpp
+  if not list or next(list) == nil then return end
+  for player_index, m in pairs(list) do
+    if event.tick - m.last >= MPP_QUIET and #m.ghosts > 0 then
+      for _, e in ipairs(m.ghosts) do auto_collect(player_index, e, CASPER_K) end
+      m.ghosts = {}
+      m.ends = event.tick   -- done: the layout has been placed
+    end
+    if event.tick > m.ends and #m.ghosts == 0 then list[player_index] = nil end
+  end
+end)
+
 events.on_event(defines.events.on_lua_shortcut, function(event)
   if event.prototype_name ~= AUTO then return end
   local player = game.get_player(event.player_index)
@@ -2201,6 +2243,8 @@ local function on_new_ghost(event)
     pick_up(entity, CASPER_K)
     if event.player_index and auto_pasting(event.player_index, event.tick) then
       auto_collect(event.player_index, entity, CASPER_K)
+    elseif not event.player_index then
+      mpp_collect(entity, event.tick)   -- built by a script (Mining Patch Planner)
     end
   end
 end

@@ -42,11 +42,11 @@ data:extend({
     order = "d"
   },
 
-  -- Alt-click while holding Reaper clears its bar.
+  -- Ctrl-click while holding Reaper clears its bar.
   {
     type = "custom-input",
     name = "tmb-reaper-clear",
-    key_sequence = "ALT + mouse-button-1",
+    key_sequence = "CONTROL + mouse-button-1",
     consuming = "none",
     order = "d-b"
   },

@@ -66,18 +66,18 @@ data:extend({
   {
     type = "custom-input",
     name = "tmb-casper-give-tool",
-    key_sequence = "SHIFT + ALT + G",
+    key_sequence = "",   -- unassigned by default (Settings → Controls)
     consuming = "game-only",
     item_to_spawn = "tmb-casper-tool",
     action = "spawn-item",
     order = "a"
   },
 
-  -- Alt-click while holding the tool cancels the current job.
+  -- Ctrl-click while holding the tool cancels the current job.
   {
     type = "custom-input",
     name = "tmb-casper-cancel-job",
-    key_sequence = "ALT + mouse-button-1",
+    key_sequence = "CONTROL + mouse-button-1",
     consuming = "none",
     order = "b"
   },
@@ -133,7 +133,7 @@ data:extend({
   {
     type = "custom-input",
     name = "tmb-casper-give-exorcist",
-    key_sequence = "SHIFT + ALT + E",
+    key_sequence = "",   -- unassigned by default (Settings → Controls)
     consuming = "game-only",
     item_to_spawn = "tmb-exorcist",
     action = "spawn-item",
